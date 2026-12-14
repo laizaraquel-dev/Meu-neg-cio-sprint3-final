@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--Tenho que escolher um nome-->
+    <title>Meu negócio/</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!--Tela que inicial (criar ou já existe)-->
+    <div id="telaInicial">
+        <div class="topo">
+        <p class="marca">Meu negócio</p>
+        <h1>Olá! Vamos começar?</h1>
+        <br>
+        <h2>Seja bem-vindo(a), vamos te ajudar a gerir seu negócio.</h2>
+        <br>
+        <h3>O que você deseja fazer?</h3>
+        <br>
+        <input type="button" id="criar" name="criar" value="Quero abrir uma empresa" onclick="cadastro('novo')">
+        <br>
+        <input type="button" id="possui" name="possui" value="Já tenho uma empresa" onclick="cadastro('existente')">
+        </div>
+        <div class="base">
+        <h3>Chave da IA (Gemini)</h3>
+        <p>Cole sua chave do Gemini para usar a inteligência artificial. Ela vale só nesta aba e não fica salva no código.</p>
+        <input type="password" id="chaveGemini" placeholder="Cole sua chave aqui" autocomplete="off">
+        <button type="button" id="verChave">Mostrar</button>
+        <button type="button" id="testarChave">Testar chave</button>
+        <button type="button" id="limparChave">Limpar</button>
+        <p id="statusChave"></p>
+        </div>
+    </div>
+
+    <!--Tela de dados da empresa-->
+    <div id="telaDados" style="display: none;">
+        <button type="button" class="seta" onclick="voltarInicio()" aria-label="Voltar">←</button>
+        <p id="passoTexto" class="passo"></p>
+        <h1 id="tituloT2"></h1>
+        <br>
+        <form id="formCadastro">
+            <!--perguntas iguais para os dois-->
+            <div id="igual">
+                <label for="nomeLoja">Nome da empresa:</label>
+                <input type="text" id="nomeLoja" name="nomeLoja" placeholder="Ex: Loja da Ana" required>
+                <br>
+                <label for="tipo">Tipo de negócio</label>
+                <select id="tipo" name="tipo" required>
+                    <option value="fisica">Loja física tradicional</option>
+                    <option value="virtual">Loja virtual</option>
+                    <option value="hibrida">Híbrida</option>
+                    <option value="outro">Outro</option>
+                </select>
+                <div id="campoOutro" style="display: none;">
+                    <label for="outroNegocio">Qual é o tipo do seu negócio?</label>
+                    <input type="text" id="outroNegocio">
+                </div>
+                <br>
+                <label for="nicho">Nicho</label>
+                <select id="nicho" name="nicho" required>
+                    <option value="alimentacao">Alimentação</option>
+                    <option value="eletronicos">Eletrônicos</option>
+                    <option value="vestuário">Vestuário</option>
+                    <option value="beleza">Beleza</option>
+                    <option value="outro">Outro</option>
+                </select>
+                <div id="campoOutroNicho" style="display: none;">
+                    <label for="outroNicho">Qual é o nicho do seu negócio?</label>
+                    <input type="text" id="outroNicho" placeholder="Digite seu nicho">
+                </div>
+                <br>
+                <label for="cidade">Cidade</label>
+                <input type="text" id="cidade" name="cidade" required>
+                <br>
+                <label for="estado">Estado (UF)</label>
+                <input type="text" id="estado" name="estado" maxlength="2" placeholder="Ex.: MG" required>
+            </div>
+
+            <!--Pergunta só para criar-->
+            <div id="criarEmpresa">
+                <label for="bairro">Bairro/região pretendido</label>
+                <input type="text" id="bairro" name="bairro" required>
+                <br>
+                <label for="investInicial">Valor disponível para investimentos</label>
+                <input type="text" id="investInicial" name="investInicial" min="0" placeholder="R& 0,00" required>
+                <br>
+                <label for="donos">Quantidade de sócios/donos</label>
+                <input type="number" id="donos" name="donos" min="0" step="1" required>
+                <br>
+                <label for="funcionariosPre">Funcionários previstos inicialmente</label>
+                <input type="number" id="funcionariosPre" name="funcionariosPre" min="0" step="1" required>
+                <br>
+                <input type="button" id="continuar" name="continuar" value="Continuar para o planejamento"
+                    onclick="validarFormulario('novo')">
+            </div>
+
+            <!--Pergunta só para existente-->
+            <div id="empresaExistente">
+                <label for="tempoFuncionamento">Tempo de funcionamento</label>
+                <input type="text" id="tempoFuncionamento" name="tempoFuncionamento" placeholder="Ex: 2 anos" required>
+                <br>
+                <label for="quantFuncionarios">Quantidade de funcionários</label>
+                <input type="number" id="quantFuncionarios" name="quantFuncionarios" min="0" step="1" required>
+                <br>
+                <label for="quantSocios">Quantidade de sócios</label>
+                <input type="number" id="quantSocios" name="quantSocios" min="0" step="1" required>
+                <br>
+                <input type="button" id="irPl" name="irPl" value="Ir para o painel"
+                    onclick="validarFormulario('existente')">
+            </div>
+        </form>
+    </div>
+
+    <!--Tela de sugestões-->
+    <div id="telaSugestoes" style="display: none;">
+        <h1>Por onde vamos organizar?</h1>
+        <br>
+        <h2>Toque nos tópicos para ver orientações</h2>
+        <br>
+        <button type="button" class="opcao" id="localizacao" onclick="loc()"><strong>Localização</strong><small>Análise da região</small></button>
+        <br>
+        <button type="button" class="opcao" id="proEestoque" onclick="pro()"><strong>Produtos e estoque</strong><small>O que vender e quanto começar</small></button>
+        <br>
+        <button type="button" class="opcao" id="fornecedores" onclick="forn()"><strong>Fornecedores</strong></button>
+        <br>
+        <button type="button" class="opcao" id="investimento" onclick="inve()"><strong>Investimento</strong></button>
+        <br>
+        <button type="button" class="opcao" id="divulgacao" onclick="divul()"><strong>Divulgação</strong><small>Ideias de campanhas e conteúdo</small></button>
+        <br>
+        <button type="button" class="opcao" id="documentacao" onclick="docum()"><strong>Documentação</strong></button>
+        <br>
+        <button type="button" class="opcao" id="pular" onclick="Irpainel('novo')"><strong>Pular e ver painel</strong></button>
+    </div>
+
+    <!--tela de sugestoes sobre localizacao -> tela sugestoes-->
+
+    <div id="local" style="display: none;">
+        <h1 id="tituloLoc">Análise de localização</h1>
+
+        <p>
+            Vamos analisar os dados da cidade onde você pretende abrir
+            ou já possui sua empresa.
+        </p>
+
+        <p>
+            A análise utiliza informações oficiais do IBGE e inteligência artificial para
+            identificar oportunidades e pontos de atenção. O texto é gerado automaticamente, pode conter erros ou
+            estar desatualizado, e os dados estatísticos podem não representar o bairro ou a rua.
+        </p>
+
+        <button type="button" onclick="analisarLocalizacao()">
+            Analisar minha localização
+        </button>
+
+        <p id="statusLocalizacao"></p>
+
+        <div id="dadosIBGE"></div>
+
+        <div id="consideradoIA"></div>
+
+
+        <input type="button" value="Voltar" onclick="voltarTela('telaSugestoes')">
+    </div>
+
+
+    <!--tela de sugestoes sobre produtos -> tela sugestoes-->
+    <div id="prod" style="display: none;">
+        <h1>Produtos e estoque</h1>
+        <br>
+        <p>Cadastre seus produtos.</p>
+        <br>
+        <form id="formProduto">
+
+            <label for="nomeProduto">Nome do produto:</label>
+            <input type="text" id="nomeProduto" required>
+
+            <label for="custoProduto">Custo de aquisição (R$):</label>
+            <input type="text" id="custoProduto" min="0.01" step="0.01" placeholder="R$ 0,00" required>
+
+            <label for="precoVenda">Preço de venda (R$):</label>
+            <input type="text" id="precoVenda" min="0.01" step="0.01" placeholder="R$ 0,00" required>
+
+            <label for="quantidadeProduto">Quantidade inicial:</label>
+            <input type="number" id="quantidadeProduto" min="1" step="1" required>
+
+            <button type="submit">Adicionar produto</button>
+        </form>
+
+        <h2>Produtos cadastrados</h2>
+        <div id="listaProdutos">Nenhum produto cadastrado.</div>
+
+        <h2>Planejamento de estoque</h2>
+
+        <p>Investimento total em estoque: R$ <span id="totalEstoque">0,00</span><span id="pctEstoque"></span></p>
+        <input type="button" id="voltarProdutos" value="Voltar" onclick="voltarTela('telaSugestoes')">
+    </div>
+
+    <!--tela de sugestoes sobre fornecedores -> tela sugestoes-->
+    <div id="fornecer" style="display: none;">
+        <h1>Fornecedores</h1>
+        <h2>Você já tem fornecedores?</h2>
+        <input type="button" id="sim,tenho" name="sim,tenho" onclick="sim('sim')" value="Sim, já tenho">
+        <br>
+        <input type="button" id="naoTenho" name="anoTenho" onclick="nao()" value="Preciso de ajuda para encontrar">
+        <input type="button" value="Voltar" onclick="voltarTela('telaSugestoes')">
+    </div>
+
+    <div id="simT" style="display: none;">
+        <h1>Seus fornecedores</h1>
+        <div id="listaFornecedores">
+            <p>Nenhum fornecedor cadastrado ainda.</p>
+        </div>
+        <p id="fornResumo"></p>
+        <form id="formFornecedor">
+
+            <label for="nomeFornecedor">Nome do fornecedor:</label>
+            <input type="text" id="nomeFornecedor" required>
+
+            <label for="produtoFornecedor">Produto fornecido:</label>
+            <input type="text" id="produtoFornecedor" required placeholder="Embalagens">
+
+            <label for="precoFornecedor">Preço por unidade (R$):</label>
+            <input type="text" id="precoFornecedor" placeholder="R$ 0,00" inputmode="decimal" required>
+
+            <label for="quantidadeMinima">Quantidade mínima para compra:</label>
+            <input type="number" id="quantidadeMinima" min="1" step="1" required>
+
+            <label for="prazoEntrega">Prazo de entrega:</label>
+            <input type="text" id="prazoEntrega" placeholder="Ex.: 5 dias úteis" required>
+
+            <label for="pagamento">Condições de pagamento:</label>
+            <select id="pagamento" required>
+                <option value="">Selecione</option>
+                <option value="avista">À vista</option>
+                <option value="pix">PIX</option>
+                <option value="boleto">Boleto</option>
+                <option value="cartao">Cartão</option>
+                <option value="parcelado">Parcelado</option>
+                <option value="negociavel">A combinar</option>
+            </select>
+
+            <label for="contatoFornecedor">Contato do fornecedor:</label>
+            <input type="text" id="contatoFornecedor" placeholder="Telefone, WhatsApp ou e-mail" required>
+
+            <button type="submit">Salvar fornecedor</button>
+
+        </form>
+        <input type="button" id="voltarFornecedores" value="Voltar" onclick="voltarTela('fornecer')">
+    </div>
+
+    <div id="naoT" style="display: none;">
+        <h1>Como encontrar</h1>
+        <h2>Feiras e eventos do seu setor</h2>
+        <br>
+        <h2>Plataformas B2B, como Alibaba ou centrais de atacado</h2>
+        <br>
+        <h2>Associações comerciais e sindicatos da categoria</h2>
+        <br>
+        <h2>Indicação de outros empreendedores do mesmo ramo</h2>
+        <br>
+        <h2>Grupos e comunidades online sobre o seu nicho</h2>
+        <br>
+        <p>Ao comparar opções, avalie preço, prazo de entrega, quantidade mínima e condições de pagamento — não só o
+            valor.</p>
+        <br>
+        <input type="button" onclick="sim()" value="Já encontrei alguns, quero cadastrar">
+        <input type="button" value="Voltar" onclick="voltarTela('fornecer')">
+    </div>
+
+    <!--tela de sugestoes sobre investimento -> tela sugestoes-->
+    <div id="investir" style="display: none;">
+        <h1>Distribuindo o capital</h1>
+        <br>
+        <h2>Categorias comuns usadas por outros negócios</h2>
+        <br>
+        <p>Reforma/estrutura, divulgação inicial, documentação e taxas, reserva de emergência. Adicione as que fizerem
+            sentido pra você, com o valor que pretende reservar.</p>
+        <br>
+        <h2>Suas categorias</h2>
+        <h2>Categorias adicionadas</h2>
+        <div id="listaCategorias">
+            <p>Nenhuma categoria adicionada ainda.</p>
+        </div>
+        <h2>Adicionar categoria</h2>
+
+        <form id="formCategoria">
+            <label for="nomeCategoria">Nome da categoria:</label>
+            <input type="text" id="nomeCategoria" placeholder="Ex.: Reforma do telhado" required>
+            <label for="valorCategoria">Valor previsto (R$):</label>
+            <input type="text" id="valorCategoria" placeholder="R$ 0,00" inputmode="decimal" required>
+            <button type="submit">Adicionar categoria</button>
+        </form>
+        <input type="button" value="Voltar" onclick="voltarTela('telaSugestoes')">
+    </div>
+
+    <!--tela de sugestoes sobre divulgacao -> tela sugestoes-->
+    <div id="divulgar" style="display: none;">
+        <h1>Ideias para começar</h1>
+        <h2>Ideia de promoção</h2>
+        <p>Desconto de lançamento para os primeiros 10 clientes, incentivando indicação para amigos.</p>
+        <h2>Legenda pronta</h2>
+        <p>"Chegou a "<span id="nomeLegenda"></span>"! Vem conhecer nossa novidade e aproveitar o desconto de
+            inauguração."</p>
+        <h2>Calendário básico da primeira semana</h2>
+        <div class="dia"><strong>Segunda</strong><span>Bastidores da preparação</span></div>
+        <div class="dia"><strong>Quarta</strong><span>Apresentação dos produtos</span></div>
+        <div class="dia"><strong>Sexta</strong><span>Promoção de fim de semana</span></div>
+        <input type="button" value="Voltar" onclick="voltarTela('telaSugestoes')">
+    </div>
+
+    <!--tela de sugestoes sobre documentacao -> tela sugestoes-->
+    <div id="documentar" style="display: none;">
+        <h1>Documentos e contas</h1>
+        <p>Atenção: a documentação também pode ter custos (taxas, certidões, honorários de contador). Considere esses
+            valores no seu planejamento.</p>
+        <div id="listaDocumentos">
+            <label><input type="checkbox" id="cnpj">CNPJ</label>
+            <br>
+            <label><input type="checkbox" id="alvara">Alvará de funcionamento</label>
+            <br>
+            <label><input type="checkbox" id="inscricaoEstadual">Inscrição estadual</label>
+            <br>
+        </div>
+        <div id="documentosAdicionais"></div>
+        <h2>Adicionar documento</h2>
+        <form id="formDocumento">
+            <label for="nomeDocumento">Nome do documento:</label>
+            <input type="text" id="nomeDocumento" required>
+            <br>
+            <label for="dataDocumento">Prazo de validade:</label>
+            <input type="text" id="dataDocumento" placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric"
+                pattern="\d{2}/\d{2}/\d{4}" required>
+            <br>
+            <button type="submit">Adicionar documento</button>
+        </form>
+        <input type="button" id="botaoConcluir" onclick="Irpainel()" value="Concluir planejamento">
+        <input type="button" value="Voltar" onclick="voltarTela('telaSugestoes')">
+    </div>
+
+    <!--INICIO DE TELAS GERAIS PRINCIPAIS-->
+
+    <!--Tela painel geral-->
+    <div id="telaPainel" style="display: none;">
+
+        <!--Tela inicio -->
+        <div id="inicio">
+            <h1>Sua empresa</h1>
+            <div class="destaque"><small>Lucro do mês</small><strong>R$ <span id="lucroPainel">0,00</span></strong></div>
+            <div class="cards3">
+                <div class="card"><small>Faturamento</small><strong>R$ <span id="faturamentoPainel">0,00</span></strong></div>
+                <div class="card"><small>Custos</small><strong>R$ <span id="custosPainel">0,00</span></strong></div>
+                <div class="card"><small>Despesas</small><strong>R$ <span id="despesasPainel">0,00</span></strong></div>
+            </div>
+            <h2>Pendências</h2>
+            <ul class="lista">
+                <li>Contas pendentes <b id="contPendentes">0</b></li>
+                <li>Valor pendente (R$) <b id="valorPendente">0,00</b></li>
+                <li>Documentos pendentes <b id="docsPendentes">0</b></li>
+                <li>Itens no estoque <b id="itensEstoque">0</b></li>
+            </ul>
+            <br>
+            <input type="button" id="analisarEmpresa" name="analisarEmpresa" value="Analisar minha empresa"
+                onclick="abrirTela('analiseEmpresa'); analisarFinanceiro()">
+        </div>
+        <div id="analiseEmpresa" style="display: none;">
+            <h1>Análise financeira</h1>
+            <p id="statusAnalise"></p>
+            <br>
+            <div id="pcResultado"></div>
+            <br>
+            <p id="atencao"></p>
+            <br>
+            <p>Texto gerado automaticamente por IA; sujeito a erros ou desatualizações.</p>
+            <input type="button" value="Voltar" onclick="voltarTela('inicio')">
+        </div>
+
+        <!--Tela gestao -->
+        <div id="gestao" style="display: none;">
+            <h1>Gestão</h1>
+            <div>
+                <button onclick="abrirAbaGestao('abaFinanceiro')">Financeiro</button>
+                <button onclick="abrirAbaGestao('abaProdutos')">Produtos</button>
+                <button onclick="abrirAbaGestao('abaFornecedores')">Fornecedores</button>
+            </div>
+            <div id="abaFinanceiro">
+                <p>Disponível: R$ <span id="finDisponivel">0,00</span></p>
+                <p>Use o botão abaixo para contabilizar novos investimentos e aumentar o valor disponível.</p>
+                <button type="button" onclick="abrirAporte()">Adicionar investimento</button>
+                <form id="formAporte" style="display: none;">
+                    <label for="aporteInvestimento">Valor a adicionar (R$):</label>
+                    <input type="text" id="aporteInvestimento" placeholder="R$ 0,00" inputmode="numeric" required>
+                    <button type="submit">Confirmar</button>
+                </form>
+                <br>
+                <p>Faturamento: R$ <span id="finFaturamento">0,00</span></p>
+                <p>Custos: R$ <span id="finCustos">0,00</span></p>
+                <p>Despesas: R$ <span id="finDespesas">0,00</span></p>
+                <p>Lucro: R$ <span id="finLucro">0,00</span></p>
+                <br>
+                <h2>Evolução financeira</h2>
+                <table id="tabelaEvolucao">
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th>Faturamento</th>
+                            <th>Custos</th>
+                            <th>Despesas</th>
+                            <th>Lucro</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dadosEvolucao">
+
+                    </tbody>
+                </table>
+                <button onclick="exportarExcel()">Exportar para Excel</button>
+            </div>
+
+            <div id="abaProdutos" style="display: none;">
+                <div id="listaProdutosGestao">
+                    <p>Nenhum produto cadastrado.</p>
+                </div>
+                <p>Valor total do estoque: R$ <span id="totalEstoqueGestao">0,00</span></p>
+                <p>Situação do estoque: <span id="situacaoEstoque">Não analisado</span></p>
+                <button type="button" onclick="abrirProdutosGestao()">Cadastrar produto</button>
+            </div>
+
+            <div id="abaFornecedores" style="display: none;">
+                <div id="listaFornecedoresGestao">
+                    <p>Nenhum fornecedor cadastrado.</p>
+                </div>
+                <p id="fornResumoGestao"></p>
+                <button type="button" onclick="abrirFornecedoresGestao()">Cadastrar fornecedor</button>
+            </div>
+        </div>
+
+        <!--Tela assistente -->
+        <div id="assistente" style="display: none;">
+            <h1>Assistente IA</h1>
+            <h2>Textos gerados automaticamente por IA; sujeito a erros ou desatualizações.</h2>
+            <br>
+            <p>Oi! Pode me perguntar sobre gestão, marketing, produtos, fornecedores, contratação ou burocracias. Se
+                preferir, descreva um problema que está enfrentando.</p>
+            <div id="conversa">
+
+            </div>
+            <div id="areaMensagem">
+                <textarea id="mensagemUsuario" placeholder="Digite sua mensagem..."></textarea>
+                <button type="button" onclick="enviarMensagem()">Enviar</button>
+            </div>
+        </div>
+
+        <!--Tela burocracias -->
+        <div id="burocracias" style="display: none;">
+            <div>
+                <button onclick="abrirAbaBurocracias('abaDocumentos')">Documentos</button>
+                <button onclick="abrirAbaBurocracias('abaContas')">Contas</button>
+            </div>
+            <div id="abaDocumentos">
+                <div id="espacoDocumentos"></div>
+            </div>
+
+            <div id="abaContas" style="display: none;">
+                <p>Contas pendentes</p>
+                <br>
+                <span id="contasP">0</span>
+                <p>Valor pendente</p>
+                <br>
+                <p>R$ <span id="valorP">0,00</span></p>
+                <div id="listaContas">
+                    <p>Nenhuma conta cadastrada .</p>
+                </div>
+                <input type="button" id="cadastroContas" value="Cadastrar conta" onclick="cadConta()">
+
+                <div id="formularioConta" style="display: none;">
+                    <h3>Cadastrar conta</h3>
+                    <form id="formConta">
+                        <label for="nomeConta">Nome da conta:</label>
+                        <input type="text" id="nomeConta" required>
+                        <br>
+                        <label for="vencimentoConta">Data de vencimento:</label>
+                        <input type="text" id="vencimentoConta" placeholder="DD/MM/AAAA" maxlength="10"
+                            inputmode="numeric" pattern="\d{2}/\d{2}/\d{4}" required>
+                        <br>
+                        <label for="valorConta">Valor:</label>
+                        <input type="text" id="valorConta" placeholder="0,00" inputmode="numeric" min="0.01" required>
+                        <br>
+                        <button type="submit">Salvar conta</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!--Tela de movimentações -->
+        <div id="movimentacoes" style="display: none;">
+            <h1>Movimentações</h1>
+
+            <div>
+                <button type="button" onclick="abrirAbaMovimentacoes('abaVendas')">
+                    Vendas
+                </button>
+
+                <button type="button" onclick="abrirAbaMovimentacoes('abaRecebimentos')">
+                    Recebimento de produtos
+                </button>
+
+                <button type="button" onclick="abrirAbaMovimentacoes('abaNota')">
+                    Nota fiscal
+                </button>
+            </div>
+
+            <!-- Aba de vendas -->
+            <div id="abaVendas">
+                <h2>Registrar venda</h2>
+
+                <form id="formVenda">
+                    <label for="produtoVenda">Produto:</label>
+                    <select id="produtoVenda" required>
+                        <option value="">Selecione um produto</option>
+                    </select>
+
+                    <label for="quantidadeVenda">Quantidade:</label>
+                    <input type="number" id="quantidadeVenda" min="1" step="1" required>
+
+                    <label for="dataVenda">Data da venda:</label>
+                    <input type="text" id="dataVenda" placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric"
+                        pattern="\d{2}/\d{2}/\d{4}" required>
+
+                    <button type="submit">Registrar venda</button>
+                </form>
+
+                <h2>Histórico de vendas</h2>
+                <div id="listaVendas">
+                    <p>Nenhuma venda registrada.</p>
+                </div>
+            </div>
+
+            <!-- Aba de nota fiscal (estrutura; leitura por IA será conectada depois) -->
+            <div id="abaNota" style="display: none;">
+                <h2>Nota fiscal</h2>
+
+                <p>
+                    Envie uma foto da nota fiscal ou comprovante para identificar
+                    automaticamente os dados da movimentação.
+                </p>
+
+                <label for="arquivoNota">Imagem da nota ou comprovante:</label>
+                <input type="file" id="arquivoNota" accept="image/*" onchange="previaNota(this)">
+
+                <img id="previaNota" alt="Prévia da imagem enviada" style="display: none; max-width: 100%;">
+
+                <button type="button" onclick="lerNotaComIA()">
+                    Ler imagem com IA
+                </button>
+
+                <p id="statusNota"></p>
+
+                <div id="resultadoNota" style="display: none;">
+                    <h3>Dados identificados</h3>
+                    <div id="dadosNota"></div>
+
+                    <p>Confira as informações antes de registrar.</p>
+
+                    <div class="alternanciaNota">
+                        <span>Venda</span>
+
+                        <label class="chaveNota">
+                            <input type="checkbox" id="tipoMovimentacao">
+                            <span class="trilhoNota"></span>
+                        </label>
+
+                        <span>Compra para estoque</span>
+                    </div>
+                    <button type="button" onclick="confirmarRegistroNota()">
+                        Confirmar e registrar movimentação
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Aba de recebimento -->
+            <div id="abaRecebimentos" style="display: none;">
+                <h2>Receber mercadorias</h2>
+
+                <form id="formRecebimento">
+                    <label for="produtoRecebido">Produto:</label>
+                    <select id="produtoRecebido" required>
+                        <option value="">Selecione um produto</option>
+                    </select>
+
+                    <label for="quantidadeRecebida">Quantidade recebida:</label>
+                    <input type="number" id="quantidadeRecebida" min="1" step="1" required>
+
+                    <label for="dataRecebimento">Data do recebimento:</label>
+                    <input type="text" id="dataRecebimento" placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric"
+                        pattern="\d{2}/\d{2}/\d{4}" required>
+
+                    <button type="submit">Registrar recebimento</button>
+                </form>
+
+                <h2>Histórico de recebimentos</h2>
+                <div id="listaRecebimentos">
+                    <p>Nenhum recebimento registrado.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--Menu fixo -->
+    <div id="menu" style="display: none;">
+        <button onclick="abrirTela('inicio')">Início</button>
+        <button onclick="abrirTela('gestao')">Gestão</button>
+        <button onclick="abrirTela('assistente')">Assistente</button>
+        <button onclick="abrirTela('burocracias')">Burocracias</button>
+        <button onclick="abrirTela('movimentacoes')">Movimentações</button>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
